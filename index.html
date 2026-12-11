@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chathurangam</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&text=%E2%99%94%E2%99%95%E2%99%96%E2%99%97%E2%99%98%E2%99%99%E2%99%9A%E2%99%9B%E2%99%9C%E2%99%9D%E2%99%9E%E2%99%9F&display=block" rel="stylesheet">
+<style>
+:root {
+  --page: #EEF3F8;
+  --panel: #FFFFFF;
+  --ink: #16263A;
+  --muted: #5B6B7D;
+  --line: #D5DFEA;
+  --accent: #185FA5;
+  --accent-soft: #E6F1FB;
+  --accent-mid: #B5D4F4;
+  --open: #EF9F27;
+  --match-line: #97C459;
+  --danger: #A32D2D;
+  --sq-light: #E9EEF3;
+  --sq-dark: #7E9DBB;
+  --hl: rgba(239, 159, 39, .42);
+  --sel: rgba(239, 159, 39, .62);
+  --hint: rgba(16, 32, 52, .26);
+  --pieces: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0F1722;
+    --panel: #17212E;
+    --ink: #E8EEF5;
+    --muted: #94A3B5;
+    --line: #2A3747;
+    --accent: #85B7EB;
+    --accent-soft: #10335A;
+    --accent-mid: #1D4F86;
+    --open: #FAC775;
+    --match-line: #3B6D11;
+    --danger: #F09595;
+    --sq-light: #CFD8E1;
+    --sq-dark: #6585A4;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: var(--page); color: var(--ink);
+  font-family: "Baloo Chettan 2", "Nirmala UI", system-ui, sans-serif;
+  font-size: 17px; line-height: 1.5;
+  display: flex; justify-content: center; padding: 24px 16px;
+}
+main { width: 100%; max-width: 520px; padding-bottom: 56px; }
+h1 { font-size: 40px; line-height: 1; margin: 0; font-weight: 700; letter-spacing: -0.5px; }
+h1 .knight { font-family: var(--pieces); font-weight: 400; color: var(--accent); }
+.sub { color: var(--muted); margin: 6px 0 20px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+.hidden { display: none !important; }
+label, .label-row { display: block; font-size: 14px; color: var(--muted); margin: 14px 0 4px; }
+input {
+  width: 100%; font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+}
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.opts.three { grid-template-columns: repeat(3, 1fr); }
+.opt {
+  font: inherit; font-size: 15px; color: var(--muted); background: transparent; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px; line-height: 1.25;
+}
+.opt small { display: block; font-size: 12px; }
+.opt[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.action { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.action h2, .solo-row h2 { font-size: 18px; margin: 0; font-weight: 500; }
+.action p, .solo-row p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
+.solo-row { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.solo-row.split { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lvls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.lvls .btn { padding: 6px 4px; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.lvls .btn span { font-size: 22px; }
+.btn {
+  font: inherit; font-weight: 500; cursor: pointer; border-radius: 10px; padding: 8px 14px; white-space: nowrap;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--panel);
+}
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.quiet { background: transparent; color: var(--muted); border-color: var(--line); }
+.btn.warn { background: var(--danger); border-color: var(--danger); color: var(--panel); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn small { font-weight: 400; opacity: .8; }
+.msg { min-height: 24px; margin: 12px 0 0; color: var(--danger); font-size: 15px; }
+.mute {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); font-size: 18px; cursor: pointer;
+}
+
+.code { font-size: 64px; font-weight: 700; letter-spacing: 10px; color: var(--accent); text-align: center; margin: 4px 0; }
+.center { text-align: center; }
+.share { background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; margin: 16px 0; font-size: 15px; }
+.share strong { overflow-wrap: anywhere; }
+.dots::after { content: ""; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+.roster { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 8px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 15px; background: var(--panel); }
+.chip.me { border-color: var(--accent); color: var(--accent); }
+.chip.empty { border-style: dashed; color: var(--muted); }
+.room-info { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+.wait-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* player bars */
+.pbar {
+  display: flex; align-items: center; gap: 10px; padding: 6px 12px; margin: 8px 0;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel); transition: border-color .2s;
+}
+.pbar.turn { border: 2px solid var(--accent); padding: 5px 11px; }
+.pbar .who { flex: 1; min-width: 0; }
+.pbar .pname { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+.pbar .side { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
+.pbar .side.w { background: #fff; }
+.pbar .side.b { background: #1d232b; }
+.pbar .tag { font-weight: 400; font-size: 13px; color: var(--muted); }
+.pbar .tag.off { color: var(--danger); }
+.pbar .caps { font-family: var(--pieces); font-size: 17px; line-height: 1.2; color: var(--muted); min-height: 20px; white-space: nowrap; overflow: hidden; }
+.pbar .caps em { font-family: "Baloo Chettan 2", system-ui, sans-serif; font-style: normal; font-size: 13px; margin-left: 4px; }
+.clock {
+  font-variant-numeric: tabular-nums; font-weight: 700; font-size: 22px; line-height: 1.3;
+  padding: 2px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); min-width: 82px; text-align: center;
+}
+.clock.run { background: var(--accent); color: var(--panel); }
+.clock.low { background: var(--danger); color: var(--panel); }
+
+/* board */
+.board {
+  display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%;
+  border-radius: 10px; overflow: hidden; container-type: inline-size;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: default; }
+.sq.l { background: var(--sq-light); }
+.sq.d { background: var(--sq-dark); }
+.sq.last::before, .sq.sel::before { content: ""; position: absolute; inset: 0; background: var(--hl); }
+.sq.sel::before { background: var(--sel); }
+.sq.chk { background-image: radial-gradient(circle, rgba(226, 48, 48, .95) 0, rgba(226, 48, 48, .55) 38%, transparent 70%); }
+.sq.dot::after { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: var(--hint); z-index: 2; }
+.sq.cap::after { content: ""; position: absolute; inset: 4%; border-radius: 50%; box-shadow: inset 0 0 0 1.1cqw var(--hint); z-index: 2; }
+.sq.over { box-shadow: inset 0 0 0 0.7cqw rgba(255, 255, 255, .85); }
+.board.can .sq.mine, .sq.dot, .sq.cap { cursor: pointer; }
+.sq .cr, .sq .cf { position: absolute; font-size: 2.3cqw; font-weight: 700; line-height: 1; pointer-events: none; }
+.sq .cr { left: 4%; top: 4%; }
+.sq .cf { right: 5%; bottom: 3%; }
+.sq.l .cr, .sq.l .cf { color: var(--sq-dark); }
+.sq.d .cr, .sq.d .cf { color: var(--sq-light); }
+.pc {
+  position: relative; z-index: 1; font-family: var(--pieces); font-size: 10.6cqw; line-height: 1;
+  pointer-events: none; filter: drop-shadow(0 .25cqw .2cqw rgba(0, 0, 0, .28));
+}
+.pc i { font-style: normal; display: block; }
+.pc b { position: absolute; inset: 0; font-weight: 400; }
+.pc.w i { color: #FFFFFF; }
+.pc.w b { color: #1B222B; }
+.pc.k i { color: #1B222B; }
+.pc.k b { color: #1B222B; }
+.sq.lift .pc { opacity: .3; }
+.drag-ghost { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -58%) scale(1.15); }
+.drag-ghost .pc { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.board.thinking { opacity: .97; }
+
+.offer {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between;
+  background: var(--accent-soft); border: 1px solid var(--accent-mid); border-radius: 12px; padding: 8px 12px; margin-top: 8px;
+}
+.offer .btns { display: flex; gap: 8px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; min-height: 28px; }
+.status { color: var(--muted); min-width: 0; }
+.status.me { color: var(--accent); font-weight: 500; }
+.status.bad { color: var(--danger); }
+.status.win { color: var(--accent); font-weight: 700; font-size: 20px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tools .btn { padding: 6px 12px; font-size: 15px; }
+.reacts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.reacts button { font-size: 20px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.moves {
+  margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 8px 12px;
+  display: flex; flex-wrap: wrap; gap: 2px 14px; max-height: 132px; overflow-y: auto; font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.moves:empty::before { content: "Moves ivide varum"; color: var(--muted); }
+.moves .mv { white-space: nowrap; }
+.moves .n { color: var(--muted); margin-right: 3px; }
+.moves .cur { color: var(--accent); font-weight: 700; }
+.watchers { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+/* overlays, celebrations */
+.toast {
+  position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 40;
+  background: var(--ink); color: var(--page); border-radius: 999px; padding: 8px 16px; font-size: 15px;
+  animation: toast 3s ease forwards; pointer-events: none; white-space: nowrap;
+}
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, -10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+.burst { position: fixed; pointer-events: none; z-index: 20; }
+.burst i { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: fly .7s ease-out forwards; }
+@keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+.cheer, .react-float {
+  position: fixed; z-index: 21; pointer-events: none; font-weight: 700; font-size: 24px; white-space: nowrap;
+  color: var(--accent); transform: translate(-50%, -50%); animation: rise 1s ease-out forwards;
+  text-shadow: 0 1px 0 var(--panel), 0 0 6px var(--panel);
+}
+.react-float { font-size: 40px; text-align: center; line-height: 1; animation-duration: 1.8s; }
+.react-float small { display: block; font-size: 13px; color: var(--ink); font-weight: 500; margin-top: 2px; }
+@keyframes rise {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); }
+  20% { opacity: 1; transform: translate(-50%, -70%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
+}
+.overlay {
+  position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: color-mix(in srgb, var(--page) 75%, transparent); backdrop-filter: blur(3px);
+}
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 31; }
+.win-card, .promo-card {
+  position: relative; z-index: 32; width: 100%; max-width: 380px; text-align: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 28px 24px;
+  animation: popin .5s cubic-bezier(.2, .9, .3, 1.3);
+}
+@keyframes popin { from { transform: scale(.6); opacity: 0; } }
+.win-emoji { font-size: 64px; line-height: 1; }
+.win-title { font-size: 30px; font-weight: 700; line-height: 1.2; margin: 14px 0 4px; color: var(--accent); }
+.win-sub { color: var(--muted); margin: 0 0 20px; }
+.win-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.promo-card { max-width: 340px; padding: 20px; }
+.promo-card p { margin: 0 0 12px; font-weight: 500; }
+.promo-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; container-type: inline-size; }
+.promo-row button { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 12px; background: var(--sq-light); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.promo-row button:hover { border-color: var(--accent); }
+.promo-row .pc { font-size: 17cqw; }
+@media (max-width: 420px) {
+  .actions { grid-template-columns: 1fr; }
+  h1 { font-size: 32px; }
+  .code { font-size: 48px; }
+  .opt { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-card, .promo-card { animation: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <button class="mute" id="mute" aria-label="Sound on/off">🔊</button>
+
+  <section id="lobby">
+    <h1>Chathurangam <span class="knight">♞</span></h1>
+    <p class="sub">Friends-inodu online chess — allenkil computer-inodu oru kai nokkaam.</p>
+    <div class="panel">
+      <label for="name">Ningalude peru</label>
+      <input id="name" maxlength="16" placeholder="Sarovar" autocomplete="nickname">
+
+      <span class="label-row">Clock (online kalikku)</span>
+      <div class="opts" role="group" aria-label="Clock">
+        <button class="opt" data-tc="none" aria-pressed="true">∞<small>Clock illa</small></button>
+        <button class="opt" data-tc="3+2" aria-pressed="false">3+2<small>Blitz</small></button>
+        <button class="opt" data-tc="10" aria-pressed="false">10 min<small>Rapid</small></button>
+        <button class="opt" data-tc="15+10" aria-pressed="false">15+10<small>Saavadhaanam</small></button>
+      </div>
+
+      <span class="label-row">Ningalude niram</span>
+      <div class="opts three" role="group" aria-label="Colour">
+        <button class="opt" data-color="w" aria-pressed="false">⚪ White</button>
+        <button class="opt" data-color="r" aria-pressed="true">🎲 Random</button>
+        <button class="opt" data-color="b" aria-pressed="false">⚫ Black</button>
+      </div>
+
+      <div class="actions">
+        <div class="action">
+          <h2>Pudhiya room</h2>
+          <p>Code kittum, friend-nu ayakkaam. Kooduthal per vannaal avar kaanum.</p>
+          <button class="btn" id="create">Create room</button>
+        </div>
+        <div class="action">
+          <h2>Room-il join</h2>
+          <input id="code" maxlength="4" placeholder="KJ7Q" aria-label="Room code" autocapitalize="characters">
+          <button class="btn ghost" id="join">Join room</button>
+        </div>
+      </div>
+
+      <div class="solo-row">
+        <h2>Computer-inodu</h2>
+        <p>Level choose cheyyuka. Undo undu, pedikkanda.</p>
+        <div class="lvls">
+          <button class="btn ghost" data-level="easy"><span>🙂</span>Easy</button>
+          <button class="btn ghost" data-level="medium"><span>😐</span>Medium</button>
+          <button class="btn ghost" data-level="hard"><span>😈</span>Hard</button>
+        </div>
+      </div>
+      <div class="solo-row split">
+        <div>
+          <h2>Ore phone-il randu per</h2>
+          <p>Maari maari kalikkaam, net venda.</p>
+        </div>
+        <button class="btn ghost" id="local">Play</button>
+      </div>
+      <p class="msg" id="lobbyMsg" role="alert"></p>
+    </div>
+  </section>
+
+  <section id="waiting" class="hidden">
+    <div class="panel center">
+      <p class="sub" style="margin:0">Room code</p>
+      <p class="code" id="roomCode">----</p>
+      <div class="share">Friend ee link browser-il open cheythu code type cheyyatte:<br><strong id="shareUrl"></strong></div>
+      <div class="roster" id="roster"></div>
+      <p class="room-info" id="roomInfo"></p>
+      <p class="dots" id="waitMsg">Friend-ne kaathirikkunnu</p>
+      <div class="wait-actions">
+        <button class="btn hidden" id="start">Start game</button>
+        <button class="btn quiet" id="cancel">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="pbar" id="barTop">
+      <div class="who"><div class="pname"></div><div class="caps"></div></div>
+      <div class="clock hidden"></div>
+    </div>
+    <div class="board" id="board" aria-label="Chess board"></div>
+    <div class="pbar" id="barBottom">
+      <div class="who"><div class="pname"></div><div class="caps"></div></div>
+      <div class="clock hidden"></div>
+    </div>
+    <div class="offer hidden" id="offer">
+      <span id="offerText"></span>
+      <span class="btns">
+        <button class="btn" id="offerYes">Sammathichu</button>
+        <button class="btn quiet" id="offerNo">Venda</button>
+      </span>
+    </div>
+    <div class="bar"><span class="status" id="status" aria-live="polite"></span></div>
+    <div class="tools">
+      <button class="btn ghost" id="undo">↶ Undo</button>
+      <button class="btn ghost" id="draw">🤝 Draw</button>
+      <button class="btn ghost" id="resign">🚩 Resign</button>
+      <button class="btn ghost" id="flip">⇅ Flip</button>
+      <button class="btn ghost" id="newGame">Puthiya kali</button>
+      <button class="btn quiet" id="leave">Leave</button>
+    </div>
+    <div class="reacts" id="reacts"></div>
+    <div class="moves" id="moves"></div>
+    <div class="watchers" id="watchers"></div>
+  </section>
+
+  <div class="overlay hidden" id="overlay">
+    <canvas id="confetti"></canvas>
+    <div class="win-card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="win-emoji" id="winEmoji">🏆</div>
+      <p class="win-title" id="winTitle"></p>
+      <p class="win-sub" id="winSub"></p>
+      <div class="win-actions">
+        <button class="btn" id="winAgain">Play again</button>
+        <button class="btn ghost" id="winView">Board nokku</button>
+        <button class="btn quiet" id="winLobby">Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="promo">
+    <div class="promo-card" role="dialog" aria-modal="true" aria-label="Promotion">
+      <p>Pawn enthaakkanam?</p>
+      <div class="promo-row" id="promoRow"></div>
+    </div>
+  </div>
+</main>
+
+<script id="engine-src">
+/* Chess rules + computer player. One factory so the same source runs on the
+   page and inside the AI Web Worker (makeChess.toString()). Board is 0x88:
+   square = rank*16 + file, rank 0 = rank 1. Pieces: P1 N2 B3 R4 Q5 K6, +8 = black. */
+function makeChess(startFen) {
+  const P = 1, N = 2, B = 3, R = 4, Q = 5, K = 6, WHITE = 0, BLACK = 8;
+  const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const KN = [33, 31, 18, 14, -33, -31, -18, -14], KG = [1, -1, 16, -16, 15, 17, -15, -17];
+  const BD = [15, 17, -15, -17], RD = [1, -1, 16, -16];
+  const VAL = [0, 100, 320, 330, 500, 900, 0];
+  const RIGHTS = new Int8Array(128).fill(15);
+  RIGHTS[0] = 13; RIGHTS[7] = 14; RIGHTS[4] = 12; RIGHTS[112] = 7; RIGHTS[119] = 11; RIGHTS[116] = 3;
+  const bd = new Int8Array(128), ksq = [4, 116];
+  let turn = WHITE, castle = 15, ep = -1, half = 0, full = 1, stack = [], keys = [], played = [];
+
+  const name = sq => "abcdefgh"[sq & 7] + ((sq >> 4) + 1);
+  const parseSq = s => (s.charCodeAt(1) - 49) * 16 + (s.charCodeAt(0) - 97);
+  const off = s => (s & 0x88) !== 0;
+
+  function load(fen) {
+    bd.fill(0);
+    const [pos, t, c, e, h, f] = (fen || START).trim().split(/\s+/);
+    let r = 7, fl = 0;
+    for (const ch of pos) {
+      if (ch === "/") { r--; fl = 0; }
+      else if (ch >= "1" && ch <= "8") fl += +ch;
+      else {
+        const low = ch.toLowerCase(), type = " pnbrqk".indexOf(low), color = ch === low ? BLACK : WHITE;
+        bd[r * 16 + fl] = type | color;
+        if (type === K) ksq[color >> 3] = r * 16 + fl;
+        fl++;
+      }
+    }
+    turn = t === "b" ? BLACK : WHITE;
+    castle = 0;
+    if (c && c !== "-") {
+      if (c.includes("K")) castle |= 1; if (c.includes("Q")) castle |= 2;
+      if (c.includes("k")) castle |= 4; if (c.includes("q")) castle |= 8;
+    }
+    ep = e && e !== "-" ? parseSq(e) : -1;
+    half = +h || 0; full = +f || 1;
+    stack = []; played = []; keys = [posKey()];
+  }
+
+  function placement() {
+    let s = "";
+    for (let r = 7; r >= 0; r--) {
+      let empty = 0;
+      for (let f = 0; f < 8; f++) {
+        const p = bd[r * 16 + f];
+        if (!p) { empty++; continue; }
+        if (empty) { s += empty; empty = 0; }
+        const ch = " pnbrqk"[p & 7];
+        s += p & 8 ? ch : ch.toUpperCase();
+      }
+      if (empty) s += empty;
+      if (r) s += "/";
+    }
+    return s;
+  }
+  function castleStr() {
+    let s = "";
+    if (castle & 1) s += "K"; if (castle & 2) s += "Q"; if (castle & 4) s += "k"; if (castle & 8) s += "q";
+    return s || "-";
+  }
+  function epUsable() {
+    if (ep < 0) return false;
+    const from = turn === WHITE ? [ep - 15, ep - 17] : [ep + 15, ep + 17];
+    return from.some(s => !off(s) && bd[s] === (P | turn));
+  }
+  const posKey = () => placement() + (turn ? " b " : " w ") + castleStr() + " " + (epUsable() ? name(ep) : "-");
+  const fen = () => [placement(), turn ? "b" : "w", castleStr(), ep >= 0 ? name(ep) : "-", half, full].join(" ");
+
+  function attacked(sq, by) {
+    if (by === WHITE) {
+      if (!off(sq - 15) && bd[sq - 15] === P) return true;
+      if (!off(sq - 17) && bd[sq - 17] === P) return true;
+    } else {
+      if (!off(sq + 15) && bd[sq + 15] === (P | 8)) return true;
+      if (!off(sq + 17) && bd[sq + 17] === (P | 8)) return true;
+    }
+    for (const d of KN) { const s = sq + d; if (!off(s) && bd[s] === (N | by)) return true; }
+    for (const d of KG) { const s = sq + d; if (!off(s) && bd[s] === (K | by)) return true; }
+    for (const d of BD) {
+      for (let s = sq + d; !off(s); s += d) {
+        const p = bd[s];
+        if (p) { if (p === (B | by) || p === (Q | by)) return true; break; }
+      }
+    }
+    for (const d of RD) {
+      for (let s = sq + d; !off(s); s += d) {
+        const p = bd[s];
+        if (p) { if (p === (R | by) || p === (Q | by)) return true; break; }
+      }
+    }
+    return false;
+  }
+
+  /* pseudo-legal moves; caps = captures and promotions only (quiescence) */
+  function gen(caps) {
+    const ms = [], us = turn, them = turn ^ 8;
+    const add = (from, to, piece, captured, flag, promo) => ms.push({ from, to, piece, captured, flag, promo: promo || 0 });
+    for (let sq = 0; sq < 120; sq++) {
+      if (off(sq)) { sq += 7; continue; }
+      const p = bd[sq];
+      if (!p || (p & 8) !== us) continue;
+      const t = p & 7;
+      if (t === P) {
+        const fw = us === WHITE ? 16 : -16, startR = us === WHITE ? 1 : 6, lastR = us === WHITE ? 7 : 0;
+        const one = sq + fw;
+        if (!off(one) && !bd[one]) {
+          if (one >> 4 === lastR) { for (const pr of [Q, R, B, N]) add(sq, one, p, 0, "n", pr | us); }
+          else if (!caps) {
+            add(sq, one, p, 0, "n");
+            if (sq >> 4 === startR && !bd[one + fw]) add(sq, one + fw, p, 0, "b");
+          }
+        }
+        for (const d of [fw - 1, fw + 1]) {
+          const s = sq + d;
+          if (off(s)) continue;
+          const c = bd[s];
+          if (c && (c & 8) === them) {
+            if (s >> 4 === lastR) for (const pr of [Q, R, B, N]) add(sq, s, p, c, "c", pr | us);
+            else add(sq, s, p, c, "c");
+          } else if (s === ep && !c) add(sq, s, p, P | them, "e");
+        }
+      } else if (t === N || t === K) {
+        for (const d of t === N ? KN : KG) {
+          const s = sq + d;
+          if (off(s)) continue;
+          const c = bd[s];
+          if (!c) { if (!caps) add(sq, s, p, 0, "n"); }
+          else if ((c & 8) === them) add(sq, s, p, c, "c");
+        }
+      } else {
+        for (const d of t === B ? BD : t === R ? RD : KG) {
+          for (let s = sq + d; !off(s); s += d) {
+            const c = bd[s];
+            if (!c) { if (!caps) add(sq, s, p, 0, "n"); continue; }
+            if ((c & 8) === them) add(sq, s, p, c, "c");
+            break;
+          }
+        }
+      }
+    }
+    if (!caps) {
+      if (us === WHITE && bd[4] === K) {
+        if ((castle & 1) && bd[7] === R && !bd[5] && !bd[6] && !attacked(4, BLACK) && !attacked(5, BLACK) && !attacked(6, BLACK)) add(4, 6, K, 0, "k");
+        if ((castle & 2) && bd[0] === R && !bd[3] && !bd[2] && !bd[1] && !attacked(4, BLACK) && !attacked(3, BLACK) && !attacked(2, BLACK)) add(4, 2, K, 0, "q");
+      } else if (us === BLACK && bd[116] === (K | 8)) {
+        if ((castle & 4) && bd[119] === (R | 8) && !bd[117] && !bd[118] && !attacked(116, WHITE) && !attacked(117, WHITE) && !attacked(118, WHITE)) add(116, 118, K | 8, 0, "k");
+        if ((castle & 8) && bd[112] === (R | 8) && !bd[115] && !bd[114] && !bd[113] && !attacked(116, WHITE) && !attacked(115, WHITE) && !attacked(114, WHITE)) add(116, 114, K | 8, 0, "q");
+      }
+    }
+    return ms;
+  }
+
+  function make(m) {
+    stack.push({ m, castle, ep, half, full });
+    const us = turn;
+    bd[m.to] = m.promo || m.piece; bd[m.from] = 0;
+    if (m.flag === "e") bd[m.to + (us === WHITE ? -16 : 16)] = 0;
+    else if (m.flag === "k") { bd[m.to - 1] = bd[m.to + 1]; bd[m.to + 1] = 0; }
+    else if (m.flag === "q") { bd[m.to + 1] = bd[m.to - 2]; bd[m.to - 2] = 0; }
+    if ((m.piece & 7) === K) ksq[us >> 3] = m.to;
+    castle &= RIGHTS[m.from] & RIGHTS[m.to];
+    ep = m.flag === "b" ? (m.from + m.to) >> 1 : -1;
+    half = (m.piece & 7) === P || m.captured ? 0 : half + 1;
+    if (us === BLACK) full++;
+    turn ^= 8;
+  }
+  function unmake() {
+    const u = stack.pop(), m = u.m;
+    turn ^= 8;
+    const us = turn;
+    bd[m.from] = m.piece;
+    bd[m.to] = m.flag === "e" ? 0 : m.captured;
+    if (m.flag === "e") bd[m.to + (us === WHITE ? -16 : 16)] = m.captured;
+    else if (m.flag === "k") { bd[m.to + 1] = bd[m.to - 1]; bd[m.to - 1] = 0; }
+    else if (m.flag === "q") { bd[m.to - 2] = bd[m.to + 1]; bd[m.to + 1] = 0; }
+    if ((m.piece & 7) === K) ksq[us >> 3] = m.from;
+    castle = u.castle; ep = u.ep; half = u.half; full = u.full;
+  }
+
+  const inCheck = () => attacked(ksq[turn >> 3], turn ^ 8);
+  function legal(caps) {
+    const us = turn, out = [];
+    for (const m of gen(caps)) {
+      make(m);
+      if (!attacked(ksq[us >> 3], us ^ 8)) out.push(m);
+      unmake();
+    }
+    return out;
+  }
+  const uci = m => name(m.from) + name(m.to) + (m.promo ? " pnbrqk"[m.promo & 7] : "");
+  const fromUci = u => legal().find(m => uci(m) === u) || null;
+
+  function san(m) {
+    const list = legal();
+    let s;
+    if (m.flag === "k") s = "O-O";
+    else if (m.flag === "q") s = "O-O-O";
+    else if ((m.piece & 7) === P) {
+      s = (m.captured ? "abcdefgh"[m.from & 7] + "x" : "") + name(m.to);
+      if (m.promo) s += "=" + " PNBRQK"[m.promo & 7];
+    } else {
+      s = " PNBRQK"[m.piece & 7];
+      const rivals = list.filter(o => o.piece === m.piece && o.to === m.to && o.from !== m.from);
+      if (rivals.length) {
+        if (!rivals.some(o => (o.from & 7) === (m.from & 7))) s += "abcdefgh"[m.from & 7];
+        else if (!rivals.some(o => o.from >> 4 === m.from >> 4)) s += (m.from >> 4) + 1;
+        else s += name(m.from);
+      }
+      s += (m.captured ? "x" : "") + name(m.to);
+    }
+    make(m);
+    if (inCheck()) s += legal().length ? "+" : "#";
+    unmake();
+    return s;
+  }
+
+  function insufficient() {
+    let minors = 0, knights = 0;
+    const shades = new Set();
+    for (let sq = 0; sq < 120; sq++) {
+      if (off(sq)) { sq += 7; continue; }
+      const t = bd[sq] & 7;
+      if (!t || t === K) continue;
+      if (t === P || t === R || t === Q) return false;
+      minors++;
+      if (t === N) knights++; else shades.add(((sq >> 4) + (sq & 7)) & 1);
+    }
+    return minors <= 1 || (knights === 0 && shades.size === 1);
+  }
+
+  /* game-level move: keeps history for undo, repetition and SAN list */
+  function move(m) {
+    const s = san(m);
+    make(m);
+    keys.push(posKey());
+    played.push({ m, san: s });
+    return s;
+  }
+  function undo() {
+    if (!played.length) return null;
+    unmake(); keys.pop();
+    return played.pop().m;
+  }
+  function status() {
+    if (!legal().length) return inCheck() ? "checkmate" : "stalemate";
+    if (insufficient()) return "insufficient";
+    const k = keys[keys.length - 1];
+    if (keys.filter(x => x === k).length >= 3) return "threefold";
+    if (half >= 100) return "fifty";
+    return null;
+  }
+
+  function perft(d) {
+    if (!d) return 1;
+    const us = turn;
+    let n = 0;
+    for (const m of gen(false)) {
+      make(m);
+      if (!attacked(ksq[us >> 3], us ^ 8)) n += perft(d - 1);
+      unmake();
+    }
+    return n;
+  }
+
+  /* ---------- computer player ---------- */
+  const PST = [null,
+    [0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5, 10, 25, 25, 10, 5, 5,
+      0, 0, 0, 20, 20, 0, 0, 0, 5, -5, -10, 0, 0, -10, -5, 5, 5, 10, 10, -20, -20, 10, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0],
+    [-50, -40, -30, -30, -30, -30, -40, -50, -40, -20, 0, 0, 0, 0, -20, -40, -30, 0, 10, 15, 15, 10, 0, -30, -30, 5, 15, 20, 20, 15, 5, -30,
+      -30, 0, 15, 20, 20, 15, 0, -30, -30, 5, 10, 15, 15, 10, 5, -30, -40, -20, 0, 5, 5, 0, -20, -40, -50, -40, -30, -30, -30, -30, -40, -50],
+    [-20, -10, -10, -10, -10, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 10, 10, 5, 0, -10, -10, 5, 5, 10, 10, 5, 5, -10,
+      -10, 0, 10, 10, 10, 10, 0, -10, -10, 10, 10, 10, 10, 10, 10, -10, -10, 5, 0, 0, 0, 0, 5, -10, -20, -10, -10, -10, -10, -10, -10, -20],
+    [0, 0, 0, 0, 0, 0, 0, 0, 5, 10, 10, 10, 10, 10, 10, 5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5,
+      -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, 0, 0, 0, 5, 5, 0, 0, 0],
+    [-20, -10, -10, -5, -5, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 5, 5, 5, 0, -10, -5, 0, 5, 5, 5, 5, 0, -5,
+      0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10, -10, 0, 5, 0, 0, 0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20],
+    [-30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30,
+      -20, -30, -30, -40, -40, -30, -30, -20, -10, -20, -20, -20, -20, -20, -20, -10, 20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0, 10, 30, 20],
+    [-50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 0, 0, -10, -20, -30, -30, -10, 20, 30, 30, 20, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30,
+      -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 20, 30, 30, 20, -10, -30, -30, -30, 0, 0, 0, 0, -30, -30, -50, -30, -30, -30, -30, -30, -30, -50],
+  ];
+  function evaluate() {
+    let heavy = 0, score = 0;
+    for (let sq = 0; sq < 120; sq++) {
+      if (off(sq)) { sq += 7; continue; }
+      const t = bd[sq] & 7;
+      if (t > P && t < K) heavy += VAL[t];
+    }
+    const endgame = heavy <= 2600;
+    for (let sq = 0; sq < 120; sq++) {
+      if (off(sq)) { sq += 7; continue; }
+      const p = bd[sq];
+      if (!p) continue;
+      const t = p & 7, r = sq >> 4, f = sq & 7, black = p & 8;
+      const idx = black ? r * 8 + f : (7 - r) * 8 + f;
+      const v = VAL[t] + PST[t === K && endgame ? 7 : t][idx];
+      score += black ? -v : v;
+    }
+    return turn === WHITE ? score : -score;
+  }
+
+  const MATE = 100000, INF = 1e9;
+  let nodes = 0, deadline = 0, stopped = false, pv = null;
+  const same = (a, b) => a && b && a.from === b.from && a.to === b.to && a.promo === b.promo;
+  function order(ms, first) {
+    for (const m of ms) {
+      m.s = same(m, first) ? 1e6 : (m.captured ? 10 * VAL[m.captured & 7] - VAL[m.piece & 7] + 1000 : 0) + (m.promo ? 800 : 0);
+    }
+    ms.sort((a, b) => b.s - a.s);
+  }
+  function tick() { if ((++nodes & 1023) === 0 && Date.now() > deadline) stopped = true; return stopped; }
+
+  function quiesce(alpha, beta, qd) {
+    if (tick()) return 0;
+    const stand = evaluate();
+    if (stand >= beta) return stand;
+    if (stand > alpha) alpha = stand;
+    if (qd > 6) return stand;
+    const us = turn, ms = gen(true);
+    order(ms);
+    for (const m of ms) {
+      make(m);
+      if (attacked(ksq[us >> 3], us ^ 8)) { unmake(); continue; }
+      const sc = -quiesce(-beta, -alpha, qd + 1);
+      unmake();
+      if (stopped) return 0;
+      if (sc >= beta) return sc;
+      if (sc > alpha) alpha = sc;
+    }
+    return alpha;
+  }
+  function negamax(depth, alpha, beta, ply) {
+    if (tick()) return 0;
+    const us = turn, check = attacked(ksq[us >> 3], us ^ 8);
+    if (check && ply < 12) depth++;
+    if (depth <= 0) return quiesce(alpha, beta, 0);
+    if (half >= 100) return 0;
+    const ms = gen(false);
+    order(ms);
+    let count = 0, best = -INF;
+    for (const m of ms) {
+      make(m);
+      if (attacked(ksq[us >> 3], us ^ 8)) { unmake(); continue; }
+      count++;
+      const sc = -negamax(depth - 1, -beta, -alpha, ply + 1);
+      unmake();
+      if (stopped) return 0;
+      if (sc > best) best = sc;
+      if (sc > alpha) alpha = sc;
+      if (alpha >= beta) break;
+    }
+    if (!count) return check ? -MATE + ply : 0;
+    return best;
+  }
+  /* opts: depth, ms (time budget), noise (centipawns), random (chance of a random move) */
+  function think(opts) {
+    const o = Object.assign({ depth: 4, ms: 1500, noise: 0, random: 0 }, opts || {});
+    const root = legal();
+    if (!root.length) return null;
+    if (Math.random() < o.random) return root[Math.floor(Math.random() * root.length)];
+    nodes = 0; stopped = false; deadline = Date.now() + o.ms;
+    let best = null;
+    const seen = new Set(keys);          // avoid walking into repetition when ahead
+    for (let d = 1; d <= o.depth; d++) {
+      order(root, best);
+      let alpha = -INF, bestNow = null;
+      for (const m of root) {
+        make(m);
+        let sc = -negamax(d - 1, -INF, o.noise ? INF : -alpha, 1);
+        if (seen.has(posKey())) sc = Math.min(sc, 0);
+        unmake();
+        if (stopped) break;
+        if (o.noise) sc += (Math.random() * 2 - 1) * o.noise;
+        if (sc > alpha) { alpha = sc; bestNow = m; }
+      }
+      if (bestNow) best = bestNow;
+      if (stopped || alpha > MATE - 100) break;
+    }
+    return best || root[0];
+  }
+
+  load(startFen);
+  return {
+    load, fen, legal, move, undo, status, san, uci, fromUci, perft, think, inCheck, posKey,
+    turn: () => (turn ? "b" : "w"),
+    at: sq => bd[sq],
+    history: () => played.map(x => x.san),
+    historyUci: () => played.map(x => uci(x.m)),
+    lastMove: () => (played.length ? played[played.length - 1].m : null),
+    plies: () => played.length,
+    name, parseSq,
+  };
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const SHARE_URL = LOCAL ? "{{LAN_URL}}" : location.origin;
+const screens = ["lobby", "waiting", "game"];
+const FILL = { 1: "♟︎", 2: "♞", 3: "♝", 4: "♜", 5: "♛", 6: "♚" };
+const LINE = { 1: "♙", 2: "♘", 3: "♗", 4: "♖", 5: "♕", 6: "♔" };
+const VAL = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9 };
+const START_COUNT = { 1: 8, 2: 2, 3: 2, 4: 2, 5: 1 };
+const LEVELS = {
+  easy:   { label: "Easy",   opts: { depth: 1, ms: 400, noise: 160, random: 0.15 } },
+  medium: { label: "Medium", opts: { depth: 3, ms: 1200, noise: 30, random: 0 } },
+  hard:   { label: "Hard",   opts: { depth: 6, ms: 2200, noise: 0, random: 0 } },
+};
+const REACTIONS = ["😂", "🔥", "😱", "👏", "🤝", "😎", "🙏", "😤"];
+const REASON = {
+  checkmate: "Checkmate", resign: "resign cheythu", timeout: "samayam theernnu", abandon: "game vittu poyi",
+  stalemate: "Stalemate — neekkaan oru move-um illa", insufficient: "Mate cheyyaan pieces illa",
+  threefold: "Moonnu vattam same position", fifty: "50 move rule", agreement: "Randu perum sammathichu",
+  timeout_draw: "Samayam theernnu, pakshe mate cheyyaan pieces illa",
+};
+const SHORT = { checkmate: "Checkmate", resign: "Resign", timeout: "Time", abandon: "Opponent poyi" };
+const LOSER_TEXT = { resign: n => `${n} resign cheythu`, timeout: n => `${n}-nte samayam theernnu`, abandon: n => `${n} game vittu poyi` };
+
+let mode = null;                 // "online" | "solo" | "local"
+const eng = makeChess();
+let flipped = false, sel = null, over = false;
+let ws = null, state = null, me = "", seat = null, leaving = false, seatEmpty = false;
+let pendingSan = null, fxCount = 0, clock = null, lowBeep = false, reconnect = null;
+let solo = null, tc = localStorage.getItem("ch-tc") || "none", colorPref = localStorage.getItem("ch-color") || "r";
+
+/* ---------- sound ---------- */
+let actx = null, muted = localStorage.getItem("ch-mute") === "1";
+function tone(freq, dur, type = "sine", delay = 0, vol = 0.12) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) { /* no audio */ }
+}
+const sfx = {
+  move:    () => tone(520, 0.06, "triangle"),
+  capture: () => { tone(330, 0.08, "square", 0, 0.05); tone(220, 0.12, "triangle", 0.05); },
+  castle:  () => { tone(500, 0.05, "triangle"); tone(600, 0.06, "triangle", 0.08); },
+  check:   () => { tone(880, 0.1); tone(660, 0.14, "sine", 0.09); },
+  start:   () => [392, 523, 659].forEach((f, i) => tone(f, 0.14, "sine", i * 0.09, 0.1)),
+  win:     () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, "sine", i * 0.12, 0.14)),
+  lose:    () => [440, 392, 330].forEach((f, i) => tone(f, 0.22, "triangle", i * 0.14, 0.1)),
+  low:     () => tone(1000, 0.08, "square", 0, 0.05),
+};
+function paintMute() { $("mute").textContent = muted ? "🔇" : "🔊"; $("mute").setAttribute("aria-pressed", muted); }
+$("mute").onclick = () => { muted = !muted; localStorage.setItem("ch-mute", muted ? "1" : "0"); paintMute(); if (!muted) sfx.move(); };
+paintMute();
+
+/* ---------- celebrations ---------- */
+const CHEERS = ["Kidu! 🔥", "Adipoli! ✨", "Polichu! 💥", "Super! 👌", "Mass! 😎", "Kollaam! 🙌"];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function palette() {
+  const cs = getComputedStyle(document.documentElement);
+  return ["--accent", "--open", "--match-line", "--danger", "--accent-mid"].map(v => cs.getPropertyValue(v).trim());
+}
+function burstAt(el) {
+  if (calm || !el) return;
+  const r = el.getBoundingClientRect(), cols = palette();
+  const box = document.createElement("div");
+  box.className = "burst";
+  box.style.left = r.left + r.width / 2 + "px";
+  box.style.top = r.top + r.height / 2 + "px";
+  for (let k = 0; k < 14; k++) {
+    const i = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 45;
+    i.style.setProperty("--dx", Math.cos(a) * d + "px");
+    i.style.setProperty("--dy", Math.sin(a) * d + "px");
+    i.style.setProperty("--r", Math.random() * 360 + "deg");
+    i.style.background = cols[k % cols.length];
+    box.appendChild(i);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 800);
+}
+function floatText(el, text, cls = "cheer", small = "") {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), t = document.createElement("div");
+  t.className = cls;
+  t.textContent = text;
+  if (small) { const s = document.createElement("small"); s.textContent = small; t.appendChild(s); }
+  t.style.left = r.left + r.width / 2 + "px";
+  t.style.top = r.top + r.height / 2 + "px";
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), cls === "cheer" ? 1000 : 1800);
+}
+function confetti() {
+  if (calm) return;
+  const c = $("confetti"), ctx = c.getContext("2d");
+  const W = c.width = innerWidth, H = c.height = innerHeight, cols = palette();
+  const ps = Array.from({ length: 170 }, () => ({
+    x: Math.random() * W, y: -20 - Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 3,
+    vy: 2 + Math.random() * 4, s: 6 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+    c: cols[Math.floor(Math.random() * cols.length)],
+  }));
+  const end = performance.now() + 3500;
+  (function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    }
+    if (t < end && !$("overlay").classList.contains("hidden")) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, W, H);
+  })(performance.now());
+}
+let celebrateFor = 0;
+function celebrate({ emoji, title, sub, party = true, again = "Play again", showAgain = true }) {
+  if (!over) return;                       // a new game already started
+  $("winEmoji").textContent = emoji;
+  $("winTitle").textContent = title;
+  $("winSub").textContent = sub;
+  $("winAgain").disabled = false;
+  $("winAgain").textContent = again;
+  $("winAgain").classList.toggle("hidden", !showAgain);
+  $("overlay").classList.remove("hidden");
+  if (party) confetti();
+  (showAgain ? $("winAgain") : $("winView")).focus();
+}
+function hideOverlay() { $("overlay").classList.add("hidden"); }
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function show(name) { screens.forEach(s => $(s).classList.toggle("hidden", s !== name)); }
+function lobbyError(text) {
+  closeSocket(); stopReconnect(); hideOverlay();
+  mode = null; state = null; solo = null;
+  $("lobbyMsg").textContent = text; show("lobby");
+}
+let statusHold = 0;
+function setStatus(text, cls = "") { const s = $("status"); s.textContent = text; s.className = "status " + cls; }
+function flash(text) { statusHold = Date.now() + 2500; setStatus(text, "bad"); setTimeout(() => { if (Date.now() >= statusHold) render(); }, 2600); }
+
+/* ---------- lobby ---------- */
+$("name").value = localStorage.getItem("ch-name") || localStorage.getItem("mm-name") || "";
+function pressGroup(attr, value) {
+  document.querySelectorAll(`.opt[data-${attr}]`).forEach(x => x.setAttribute("aria-pressed", x.dataset[attr] === value));
+}
+pressGroup("tc", tc); pressGroup("color", colorPref);
+document.querySelectorAll(".opt[data-tc]").forEach(b => b.addEventListener("click", () => {
+  tc = b.dataset.tc; localStorage.setItem("ch-tc", tc); pressGroup("tc", tc);
+}));
+document.querySelectorAll(".opt[data-color]").forEach(b => b.addEventListener("click", () => {
+  colorPref = b.dataset.color; localStorage.setItem("ch-color", colorPref); pressGroup("color", colorPref);
+}));
+function getName(required = true) {
+  const n = $("name").value.trim();
+  if (!n && required) { $("lobbyMsg").textContent = "Aadyam ningalude peru type cheyyuka."; $("name").focus(); return null; }
+  if (n) localStorage.setItem("ch-name", n);
+  return n;
+}
+$("create").onclick = () => { const n = getName(); if (n) connect({ type: "create_room", name: n, tc, color: colorPref }); };
+$("join").onclick = () => {
+  const n = getName(); if (!n) return;
+  const code = $("code").value.trim().toUpperCase();
+  if (code.length !== 4) { $("lobbyMsg").textContent = "4 akshara room code type cheyyuka."; $("code").focus(); return; }
+  connect({ type: "join_room", name: n, code });
+};
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("join").click(); });
+$("name").addEventListener("input", () => $("lobbyMsg").textContent = "");
+$("code").addEventListener("input", () => $("lobbyMsg").textContent = "");
+document.querySelectorAll("[data-level]").forEach(b => b.addEventListener("click", () => startSolo(b.dataset.level)));
+$("local").onclick = startLocal;
+
+/* ---------- networking ---------- */
+function closeSocket() {
+  if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch (e) { /* closed */ } ws = null; }
+}
+function connect(first, quiet = false) {
+  closeSocket();
+  leaving = false;
+  $("lobbyMsg").textContent = "";
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const sock = new WebSocket(`${proto}://${location.host}/`);
+  ws = sock;
+  sock.onopen = () => sock.send(JSON.stringify(first));
+  sock.onmessage = e => handle(JSON.parse(e.data));
+  sock.onclose = () => {
+    if (ws !== sock) return;
+    ws = null;
+    if (leaving) return;
+    if (reconnect || (mode === "online" && state && !state.over && isPlayer())) return startReconnect();
+    if (quiet && !state) return;
+    if (mode === "online" && state) {
+      over = true; setStatus("Server connection pooyi", "bad"); $("leave").textContent = "Back to lobby"; return;
+    }
+    lobbyError(first.type === "rejoin" ? "" :
+      "Server-il connect aayilla. Server unarunnathaavaam (30–50 sec) — kurachu kazhinju veendum try cheyyuka.");
+  };
+}
+function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+const isPlayer = () => state && (state.role === "white" || state.role === "black");
+
+function startReconnect() {
+  if (!seat) return lobbyError("Connection pooyi.");
+  if (!reconnect) { reconnect = { until: Date.now() + 65000, timer: 0 }; sel = null; render(); }
+  clearTimeout(reconnect.timer);
+  reconnect.timer = setTimeout(tryRejoin, 2000);
+}
+function tryRejoin() {
+  if (!reconnect) return;
+  if (Date.now() > reconnect.until) { stopReconnect(); return lobbyError("Connection thirichu kittiyilla — aa game poyi."); }
+  connect({ type: "rejoin", code: seat.code, token: seat.token });
+}
+function stopReconnect() { if (reconnect) { clearTimeout(reconnect.timer); reconnect = null; } }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && reconnect && !ws) { clearTimeout(reconnect.timer); tryRejoin(); }
+});
+
+function leaveRoom() {
+  leaving = true;
+  sendMsg({ type: "leave" });
+  closeSocket(); stopReconnect();
+  sessionStorage.removeItem("ch-seat"); seat = null;
+}
+function backToLobby() {
+  if (mode === "online" || ws) leaveRoom();
+  solo = null; mode = null; state = null; over = false; sel = null;
+  hideOverlay(); $("promo").classList.add("hidden");
+  show("lobby");
+}
+$("cancel").onclick = backToLobby;
+$("start").onclick = () => sendMsg({ type: "start" });
+
+const TC_LABEL = { none: "Clock illa", "3+2": "3+2 Blitz", "10": "10 min", "15+10": "15+10" };
+function renderLobby(m) {
+  mode = "online"; me = m.you; state = null; over = false;
+  hideOverlay();
+  $("roomCode").textContent = m.code;
+  $("shareUrl").textContent = SHARE_URL;
+  const chips = m.members.map((n, i) =>
+    `<span class="chip ${n === m.you ? "me" : ""}">${i < 2 ? "🎮 " : "👀 "}${n === m.host ? "👑 " : ""}${esc(n)}${n === m.you ? " (you)" : ""}</span>`);
+  if (m.members.length < 2) chips.push(`<span class="chip empty">+ opponent</span>`);
+  $("roster").innerHTML = chips.join("");
+  const pick = { w: "White", b: "Black", r: "Random" }[m.color];
+  $("roomInfo").textContent = `${TC_LABEL[m.tc]} · ${m.host}: ${pick} · 🎮 kalikkum, 👀 kaanum (max ${m.max})`;
+  const isHost = m.you === m.host, enough = m.members.length >= 2;
+  $("start").classList.toggle("hidden", !isHost);
+  $("start").disabled = !enough;
+  $("waitMsg").textContent = isHost
+    ? (enough ? "Ready aanel Start amarthu" : "Friend join cheyyaan kaathirikkunnu")
+    : `${m.host} start cheyyaan kaathirikkunnu`;
+  show("waiting");
+}
+
+function handle(msg) {
+  switch (msg.type) {
+    case "welcome":
+      me = msg.name; seat = { code: msg.code, token: msg.token };
+      sessionStorage.setItem("ch-seat", JSON.stringify(seat));
+      if (reconnect) { stopReconnect(); toast("Thirichu connect aayi 👍"); }
+      break;
+    case "lobby":
+      renderLobby(msg);
+      break;
+    case "state":
+      onState(msg);
+      break;
+    case "game_over":
+      onGameOver(msg);
+      break;
+    case "error":
+      if (pendingSan) { pendingSan = null; eng.load(state.fen); render(); }
+      if (mode === "online" && (state || !$("waiting").classList.contains("hidden"))) flash(msg.message);
+      else lobbyError(msg.message);
+      break;
+    case "rejoin_failed":
+      sessionStorage.removeItem("ch-seat"); seat = null;
+      if (reconnect) { stopReconnect(); lobbyError("Aa game ippol illa (server restart aayo, time kazhinjo)."); }
+      else closeSocket();
+      break;
+    case "rematch_wait":
+      if (msg.ready.includes(me))
+        $("winSub").textContent = "Opponent-ne kaathirikkunnu…";
+      else $("winSub").textContent = `${msg.ready.join(", ")} veendum kalikkaan ready! Play again amarthu.`;
+      break;
+    case "player_left":
+      toast(`${msg.name} poyi`);
+      break;
+    case "seat_empty":
+      seatEmpty = true;
+      $("winAgain").textContent = "Puthiya kali";
+      $("winAgain").disabled = false;
+      $("winAgain").classList.remove("hidden");
+      if (!$("overlay").classList.contains("hidden")) $("winSub").textContent += " — Puthiya kali amarthaal ellaarum room-il thirichethum.";
+      render();
+      break;
+    case "watcher_joined":
+      toast(`${msg.name} kaanaan vannu 👀`);
+      break;
+    case "back_online":
+      if (msg.name !== me) toast(`${msg.name} thirichu vannu`);
+      break;
+    case "draw_declined":
+      if (msg.name !== me) toast(`${msg.name}: draw venda`);
+      break;
+    case "reaction":
+      showReaction(msg);
+      break;
+  }
+}
+
+function onState(msg) {
+  const fresh = mode !== "online" || !state || msg.game !== state.game;
+  if (fresh) {
+    mode = "online"; over = false; seatEmpty = false; sel = null; flipped = false;
+    hideOverlay(); $("promo").classList.add("hidden");
+    fxCount = msg.moves.length;
+    show("game");
+    if (!msg.moves.length) sfx.start();
+  }
+  state = msg; me = msg.you; pendingSan = null;
+  over = msg.over;
+  eng.load(msg.fen);
+  clock = msg.clock ? { base: msg.clock, at: performance.now(), run: msg.running ? msg.turn : null } : null;
+  if (msg.moves.length > fxCount) {
+    const last = msg.last ? eng.parseSq(msg.last.slice(2, 4)) : null;
+    const mover = msg.turn === "white" ? "black" : "white";
+    moveFx(msg.moves[msg.moves.length - 1], last, msg.role === mover);
+  }
+  fxCount = msg.moves.length;
+  if (sel !== null && !canMove()) sel = null;
+  render();
+}
+
+function onGameOver(msg) {
+  over = true;
+  render();
+  const role = state ? state.role : "spectator";
+  const reason = REASON[msg.reason] || msg.reason;
+  const loser = msg.winner ? (msg.color === "white" ? state.black : state.white) : null;
+  const why = msg.reason === "checkmate" ? "Checkmate 🔥" : LOSER_TEXT[msg.reason] ? LOSER_TEXT[msg.reason](loser) : reason;
+  let card;
+  if (!msg.winner) {
+    sfx.win();
+    card = { emoji: "🤝", title: "Samanila!", sub: reason, party: false };
+  } else if (role === msg.color) {
+    sfx.win();
+    card = { emoji: "🏆", title: "Nee kidu aada monne!", sub: why };
+  } else if (role === "spectator") {
+    sfx.win();
+    card = { emoji: "🏆", title: `${msg.winner} jayichu!`, sub: why, showAgain: seatEmpty };
+  } else {
+    sfx.lose();
+    card = { emoji: "😅", title: `${msg.winner} jayichu`,
+      sub: (msg.reason === "checkmate" ? "Checkmate aayi. " : msg.reason === "timeout" ? "Samayam theernnu. " : "") +
+        "Saaramilla — aduthathu ninte kali aakatte!", party: false };
+  }
+  if (seatEmpty) { card.again = "Puthiya kali"; card.showAgain = true; }
+  setTimeout(() => celebrate(card), 700);
+}
+
+function showReaction(m) {
+  let el = $("board");
+  if (state && (m.name === state.white || m.name === state.black)) {
+    const color = m.name === state.white ? "w" : "b";
+    el = bottomColor() === color ? $("barBottom") : $("barTop");
+  }
+  floatText(el, m.emoji, "react-float", m.name);
+}
+$("reacts").innerHTML = REACTIONS.map(e => `<button data-r="${e}" aria-label="React ${e}">${e}</button>`).join("");
+$("reacts").addEventListener("click", e => {
+  const b = e.target.closest("button[data-r]");
+  if (b) sendMsg({ type: "react", emoji: b.dataset.r });
+});
+
+/* ---------- moves ---------- */
+function moveFx(san, toSq, mine) {
+  if (/#|\+/.test(san)) sfx.check();
+  else if (san.includes("x")) sfx.capture();
+  else if (san.startsWith("O-O")) sfx.castle();
+  else sfx.move();
+  if (!mine || toSq === null) return;
+  const el = sqEl(toSq);
+  if (san.includes("#")) return;
+  if (san.includes("+")) { setTimeout(() => { burstAt(el); floatText(el, "Check! 😎"); }, 60); }
+  else if (san.includes("x")) { setTimeout(() => { burstAt(el); floatText(el, CHEERS[Math.floor(Math.random() * CHEERS.length)]); }, 60); }
+}
+function myColor() {
+  if (mode === "online") return state && state.role === "white" ? "w" : state && state.role === "black" ? "b" : null;
+  if (mode === "solo") return solo.myColor;
+  return eng.turn();
+}
+function canMove() {
+  if (over) return false;
+  if (mode === "local") return true;
+  if (mode === "solo") return !solo.thinking && eng.turn() === solo.myColor;
+  if (mode === "online") return !!state && !pendingSan && !reconnect && !!ws && myColor() === eng.turn();
+  return false;
+}
+function bottomColor() {
+  const base = mode === "online" ? (myColor() || "w") : mode === "solo" ? solo.myColor : "w";
+  return flipped ? (base === "w" ? "b" : "w") : base;
+}
+function commit(m) {
+  sel = null;
+  if (mode === "online") {
+    const u = eng.uci(m), san = eng.move(m);
+    pendingSan = san;
+    fxCount = state.moves.length + 1;
+    moveFx(san, m.to, true);
+    render();
+    sendMsg({ type: "move", uci: u });
+    return;
+  }
+  const san = eng.move(m);
+  moveFx(san, m.to, mode === "local" || eng.turn() !== solo.myColor);
+  const st = eng.status();
+  if (st) offlineOver(st, null);
+  render();
+  if (!st && mode === "solo" && eng.turn() !== solo.myColor) aiMove();
+}
+function attempt(from, to) {
+  const ms = eng.legal().filter(m => m.from === from && m.to === to);
+  if (!ms.length) return false;
+  if (ms.length > 1 && ms[0].promo) { askPromotion(ms); return true; }
+  commit(ms[0]);
+  return true;
+}
+function askPromotion(ms) {
+  const color = eng.turn() === "w" ? 0 : 8;
+  $("promoRow").innerHTML = [5, 4, 3, 2].map(t =>
+    `<button data-t="${t}" aria-label="${["", "", "Knight", "Bishop", "Rook", "Queen"][t]}">${pieceHTML(t | color)}</button>`).join("");
+  $("promo").classList.remove("hidden");
+  $("promoRow").onclick = e => {
+    const b = e.target.closest("button[data-t]");
+    if (!b) return;
+    $("promo").classList.add("hidden");
+    const m = ms.find(x => (x.promo & 7) === +b.dataset.t);
+    if (m && canMove()) commit(m);
+  };
+  $("promoRow").querySelector("button").focus();
+}
+$("promo").addEventListener("click", e => { if (e.target === $("promo")) { $("promo").classList.add("hidden"); sel = null; render(); } });
+
+/* ---------- board ---------- */
+const boardEl = $("board");
+const pieceHTML = p => `<span class="pc ${p & 8 ? "k" : "w"}"><i>${FILL[p & 7]}</i><b>${LINE[p & 7]}</b></span>`;
+const sqEl = sq => boardEl.querySelector(`[data-sq="${sq}"]`);
+function kingSquare(color) {
+  const want = 6 | (color === "w" ? 0 : 8);
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) if (eng.at(r * 16 + f) === want) return r * 16 + f;
+  return -1;
+}
+function lastMove() {
+  if (mode === "online") {
+    if (pendingSan) { const m = eng.lastMove(); return m && { from: m.from, to: m.to }; }
+    return state && state.last ? { from: eng.parseSq(state.last.slice(0, 2)), to: eng.parseSq(state.last.slice(2, 4)) } : null;
+  }
+  const m = eng.lastMove();
+  return m && { from: m.from, to: m.to };
+}
+function renderBoard() {
+  const bottom = bottomColor(), mine = canMove() ? eng.turn() : null;
+  const last = lastMove(), chk = eng.inCheck() ? kingSquare(eng.turn()) : -1;
+  const targets = new Map();
+  if (sel !== null) for (const m of eng.legal()) if (m.from === sel) targets.set(m.to, !!m.captured);
+  let html = "";
+  for (let row = 0; row < 8; row++) {
+    const r = bottom === "w" ? 7 - row : row;
+    for (let col = 0; col < 8; col++) {
+      const f = bottom === "w" ? col : 7 - col, sq = r * 16 + f, p = eng.at(sq);
+      const cls = ["sq", (r + f) % 2 ? "l" : "d"];
+      if (last && (sq === last.from || sq === last.to)) cls.push("last");
+      if (sq === sel) cls.push("sel");
+      if (sq === chk) cls.push("chk");
+      if (targets.has(sq)) cls.push(targets.get(sq) ? "cap" : "dot");
+      if (p && mine && ((p & 8) ? "b" : "w") === mine) cls.push("mine");
+      html += `<div class="${cls.join(" ")}" data-sq="${sq}">` +
+        (col === 0 ? `<span class="cr">${r + 1}</span>` : "") +
+        (row === 7 ? `<span class="cf">${"abcdefgh"[f]}</span>` : "") +
+        (p ? pieceHTML(p) : "") + "</div>";
+    }
+  }
+  boardEl.innerHTML = html;
+  boardEl.classList.toggle("can", !!mine);
+}
+
+/* tap or drag to move */
+let drag = null;
+function squareAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const s = el && el.closest(".sq");
+  return s && boardEl.contains(s) ? +s.dataset.sq : null;
+}
+boardEl.addEventListener("pointerdown", e => {
+  if (e.button > 0) return;
+  const s = e.target.closest(".sq");
+  if (!s || !canMove()) return;
+  const sq = +s.dataset.sq, p = eng.at(sq);
+  if (sel !== null && sel !== sq && eng.legal().some(m => m.from === sel && m.to === sq)) { attempt(sel, sq); return; }
+  const mineHere = p && ((p & 8) ? "b" : "w") === eng.turn();
+  if (!mineHere) { if (sel !== null) { sel = null; render(); } return; }
+  const again = sel === sq;
+  sel = sq; render();
+  drag = { sq, x: e.clientX, y: e.clientY, ghost: null, again, over: null };
+  boardEl.setPointerCapture(e.pointerId);
+});
+boardEl.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    const src = sqEl(drag.sq);
+    drag.ghost = document.createElement("div");
+    drag.ghost.className = "drag-ghost";
+    drag.ghost.innerHTML = src.querySelector(".pc").outerHTML;
+    drag.ghost.firstChild.style.fontSize = src.offsetWidth * 0.85 + "px";
+    document.body.appendChild(drag.ghost);
+    src.classList.add("lift");
+  }
+  drag.ghost.style.left = e.clientX + "px";
+  drag.ghost.style.top = e.clientY + "px";
+  const over = squareAt(e.clientX, e.clientY);
+  if (over !== drag.over) {
+    if (drag.over !== null) { const o = sqEl(drag.over); if (o) o.classList.remove("over"); }
+    drag.over = over;
+    if (over !== null) { const o = sqEl(over); if (o) o.classList.add("over"); }
+  }
+});
+function endDrag(e, cancelled) {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  if (d.ghost) {
+    d.ghost.remove();
+    const to = cancelled ? null : squareAt(e.clientX, e.clientY);
+    if (to !== null && to !== d.sq && attempt(d.sq, to)) return;
+    render();
+  } else if (d.again) { sel = null; render(); }
+}
+boardEl.addEventListener("pointerup", e => endDrag(e, false));
+boardEl.addEventListener("pointercancel", e => endDrag(e, true));
+
+/* ---------- bars, clocks, moves list ---------- */
+function captured() {
+  const count = { w: {}, b: {} };
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    const p = eng.at(r * 16 + f);
+    if (p) { const c = p & 8 ? "b" : "w"; count[c][p & 7] = (count[c][p & 7] || 0) + 1; }
+  }
+  const lost = { w: [], b: [] }, value = { w: 0, b: 0 };
+  for (const c of ["w", "b"]) for (const t of [5, 4, 3, 2, 1]) {
+    const n = Math.max(0, START_COUNT[t] - (count[c][t] || 0));
+    for (let i = 0; i < n; i++) lost[c].push(t);
+    value[c] += n * VAL[t];
+  }
+  return { lost, value };
+}
+function sideInfo(color) {
+  const cname = color === "w" ? "white" : "black";
+  if (mode === "online") {
+    const name = state ? state[cname] : "";
+    const tags = [];
+    if (state && name === me) tags.push("you");
+    if (state && !state.online[cname]) tags.push("offline");
+    return { name, tag: tags.join(" · "), off: state && !state.online[cname] };
+  }
+  if (mode === "solo") {
+    if (color === solo.myColor) return { name: getName(false) || "Ningal", tag: "you" };
+    return { name: "Computer", tag: LEVELS[solo.level].label };
+  }
+  return { name: color === "w" ? "White" : "Black", tag: "" };
+}
+function renderBars() {
+  const bottom = bottomColor(), top = bottom === "w" ? "b" : "w", cap = captured();
+  for (const [el, color] of [[$("barBottom"), bottom], [$("barTop"), top]]) {
+    const info = sideInfo(color), other = color === "w" ? "b" : "w";
+    el.dataset.color = color;
+    el.classList.toggle("turn", !over && eng.turn() === color);
+    el.querySelector(".pname").innerHTML = `<span class="side ${color}"></span>${esc(info.name)}` +
+      (info.tag ? ` <span class="tag ${info.off ? "off" : ""}">${esc(info.tag)}</span>` : "");
+    const adv = cap.value[other] - cap.value[color];
+    el.querySelector(".caps").innerHTML = cap.lost[other].map(t => FILL[t]).join("") + (adv > 0 ? `<em>+${adv}</em>` : "");
+    el.querySelector(".clock").classList.toggle("hidden", !(mode === "online" && clock));
+  }
+  paintClocks();
+}
+function fmtClock(ms) {
+  if (ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1);
+  const s = Math.ceil(ms / 1000);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function paintClocks() {
+  if (mode !== "online" || !clock) return;
+  for (const el of [$("barBottom"), $("barTop")]) {
+    const cname = el.dataset.color === "w" ? "white" : "black";
+    const running = clock.run === cname && !over;
+    const ms = clock.base[cname] - (running ? performance.now() - clock.at : 0);
+    const c = el.querySelector(".clock");
+    c.textContent = fmtClock(ms);
+    c.classList.toggle("run", running);
+    c.classList.toggle("low", ms < 20000 && running);
+    if (running && state && cname === state.role && ms < 10000 && !lowBeep) { lowBeep = true; sfx.low(); }
+    if (ms > 12000 && state && cname === state.role) lowBeep = false;
+  }
+}
+setInterval(paintClocks, 100);
+
+function movesList() {
+  if (mode === "online") return state ? state.moves.concat(pendingSan ? [pendingSan] : []) : [];
+  return eng.history();
+}
+function renderMoves() {
+  const list = movesList();
+  let html = "";
+  for (let i = 0; i < list.length; i += 2) {
+    const cur = j => (j === list.length - 1 ? ' class="cur"' : "");
+    html += `<span class="mv"><span class="n">${i / 2 + 1}.</span><span${cur(i)}>${esc(list[i])}</span>` +
+      (list[i + 1] ? ` <span${cur(i + 1)}>${esc(list[i + 1])}</span>` : "") + "</span>";
+  }
+  const box = $("moves");
+  box.innerHTML = html;
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderStatus() {
+  if (Date.now() < statusHold) return;
+  if (reconnect) return setStatus("Connection pooyi — veendum connect cheyyunnu…", "bad");
+  const turnName = eng.turn() === "w" ? "White" : "Black";
+  const chk = eng.inCheck() ? " — Check! ❗" : "";
+  if (over) {
+    let text = "Kali theernnu";
+    if (mode === "online" && state && state.result) {
+      const r = state.result;
+      text = r.winner ? `${r.winner} jayichu (${SHORT[r.reason] || r.reason})` : `Samanila — ${REASON[r.reason] || r.reason}`;
+    } else if (mode !== "online" && offlineResult) text = offlineResult;
+    return setStatus(text, "win");
+  }
+  if (mode === "local") return setStatus(`${turnName}-nte turn${chk}`, "me");
+  if (mode === "solo") {
+    if (solo.thinking) return setStatus("Computer aalochikkunnu…");
+    return setStatus(eng.turn() === solo.myColor ? `Ningalude turn${chk}` : "…", "me");
+  }
+  if (!state) return;
+  if (!isPlayer()) return setStatus(`Kaanunnu 👀 — ${state[eng.turn() === "w" ? "white" : "black"]}-nte turn${chk}`);
+  const oppColor = state.role === "white" ? "black" : "white", opp = state[oppColor];
+  if (!state.online[oppColor]) return setStatus(`${opp} offline aayi — thirichu varaan 60 sec kaathirikkunnu…`, "bad");
+  if (pendingSan) return setStatus("Move ayakkunnu…");
+  if (state.draw_offer === me) return setStatus("Draw offer ayachu — marupadi kaathirikkunnu");
+  if (canMove()) return setStatus(`Ningalude turn${chk}`, "me");
+  setStatus(`${opp}-nte turn…`);
+}
+
+function renderTools() {
+  const online = mode === "online", player = online && isPlayer();
+  $("undo").classList.toggle("hidden", online);
+  $("undo").disabled = mode === "solo" ? eng.plies() === 0 || (eng.plies() === 1 && solo.myColor === "b") : eng.plies() === 0;
+  $("draw").classList.toggle("hidden", !player || over);
+  $("draw").disabled = !!(state && state.draw_offer === me);
+  $("resign").classList.toggle("hidden", over || (online && !player));
+  const again = online && over && (player || seatEmpty);
+  $("newGame").classList.toggle("hidden", online && !again);
+  $("newGame").textContent = online && !seatEmpty ? "Play again" : "Puthiya kali";
+  $("reacts").classList.toggle("hidden", !online);
+  $("leave").textContent = online && !over && player ? "Leave" : "Back to lobby";
+  const offer = online && player && !over && state.draw_offer && state.draw_offer !== me;
+  $("offer").classList.toggle("hidden", !offer);
+  if (offer) $("offerText").textContent = `${state.draw_offer} draw offer cheythu 🤝`;
+  const watchers = online && state ? state.spectators : [];
+  $("watchers").textContent = watchers.length ? `👀 Kaanunnavar: ${watchers.join(", ")}` : "";
+}
+
+function render() {
+  if (!mode || mode === "online" && !state) return;
+  renderBoard(); renderBars(); renderMoves(); renderStatus(); renderTools();
+}
+
+/* two-tap confirm for buttons that can't be undone */
+function confirmTap(btn, label, action) {
+  if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; btn.classList.replace("warn", "ghost"); action(); return; }
+  btn.dataset.armed = "1"; btn.textContent = "Urappaano?";
+  btn.classList.replace("ghost", "warn");
+  setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; btn.classList.replace("warn", "ghost"); } }, 3000);
+}
+$("resign").onclick = () => confirmTap($("resign"), "🚩 Resign", () => {
+  if (over) return;
+  if (mode === "online") sendMsg({ type: "resign" });
+  else offlineOver("resign", eng.turn() === "w" && mode === "local" ? "b" : mode === "local" ? "w" : (solo.myColor === "w" ? "b" : "w"));
+});
+$("draw").onclick = () => { sendMsg({ type: "draw_offer" }); };
+$("offerYes").onclick = () => sendMsg({ type: "draw_reply", accept: true });
+$("offerNo").onclick = () => sendMsg({ type: "draw_reply", accept: false });
+$("flip").onclick = () => { flipped = !flipped; render(); };
+$("leave").onclick = () => {
+  if (mode === "online" && isPlayer() && !over) confirmTap($("leave"), "Leave", backToLobby);
+  else backToLobby();
+};
+$("undo").onclick = undoOffline;
+$("newGame").onclick = () => {
+  if (mode === "online") { sendMsg({ type: "rematch" }); if (!seatEmpty) toast("Opponent-ne kaathirikkunnu…"); }
+  else if (mode === "solo") startSolo(solo.level);
+  else startLocal();
+};
+$("winView").onclick = hideOverlay;
+$("winLobby").onclick = backToLobby;
+$("winAgain").onclick = () => {
+  if (mode === "solo") { hideOverlay(); startSolo(solo.level); }
+  else if (mode === "local") { hideOverlay(); startLocal(); }
+  else {
+    sendMsg({ type: "rematch" });
+    if (!seatEmpty) { $("winAgain").disabled = true; $("winAgain").textContent = "Opponent-ne kaathirikkunnu…"; }
+  }
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("promo").classList.contains("hidden")) { $("promo").classList.add("hidden"); sel = null; render(); } else hideOverlay(); }
+});
+
+/* ---------- offline: computer and pass-and-play ---------- */
+let offlineResult = "";
+function resetOffline() {
+  if (ws || mode === "online") leaveRoom();
+  state = null; over = false; sel = null; flipped = false; offlineResult = "";
+  hideOverlay(); $("promo").classList.add("hidden");
+  eng.load();
+}
+function startSolo(level) {
+  resetOffline();
+  const c = colorPref === "r" ? (Math.random() < 0.5 ? "w" : "b") : colorPref;
+  mode = "solo";
+  solo = { level, myColor: c, thinking: false, req: 0, t0: 0 };
+  show("game"); render(); sfx.start();
+  if (c === "b") aiMove();
+}
+function startLocal() {
+  resetOffline();
+  mode = "local"; solo = null;
+  show("game"); render(); sfx.start();
+}
+
+const WORKER_SRC = makeChess.toString() + `
+const E = makeChess();
+onmessage = e => {
+  const d = e.data;
+  E.load();
+  for (const u of d.moves) { const m = E.fromUci(u); if (m) E.move(m); }
+  const m = E.think(d.opts);
+  postMessage({ id: d.id, uci: m ? E.uci(m) : null });
+};`;
+let worker = null;
+function getWorker() {
+  if (worker !== null) return worker;
+  try {
+    worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" })));
+    worker.onmessage = e => aiDone(e.data);
+    worker.onerror = () => { worker = false; };
+  } catch (e) { worker = false; }
+  return worker;
+}
+function aiMove() {
+  if (over || mode !== "solo") return;
+  solo.thinking = true; solo.t0 = performance.now();
+  const job = { id: ++solo.req, moves: eng.historyUci(), opts: LEVELS[solo.level].opts };
+  render();
+  const w = getWorker();
+  if (w) w.postMessage(job);
+  else setTimeout(() => {                      // no workers: think on the page
+    const E = makeChess();
+    for (const u of job.moves) E.move(E.fromUci(u));
+    const m = E.think(job.opts);
+    aiDone({ id: job.id, uci: m ? E.uci(m) : null });
+  }, 30);
+}
+function aiDone(d) {
+  if (!solo || mode !== "solo" || d.id !== solo.req) return;
+  const wait = Math.max(0, 500 - (performance.now() - solo.t0));
+  setTimeout(() => {
+    if (!solo || d.id !== solo.req) return;
+    solo.thinking = false;
+    const m = d.uci && eng.fromUci(d.uci);
+    if (m) commit(m); else render();
+  }, wait);
+}
+function undoOffline() {
+  if (mode === "local") {
+    if (!eng.undo()) return;
+  } else if (mode === "solo") {
+    solo.req++; solo.thinking = false;
+    if (!eng.undo()) return;
+    if (eng.turn() !== solo.myColor) eng.undo();
+  }
+  over = false; offlineResult = ""; sel = null; hideOverlay();
+  render();
+  if (mode === "solo" && eng.turn() !== solo.myColor) aiMove();
+}
+function record(result) {
+  const key = `ch-rec-${solo.level}`, rec = JSON.parse(localStorage.getItem(key) || '{"w":0,"d":0,"l":0}');
+  rec[result]++;
+  localStorage.setItem(key, JSON.stringify(rec));
+  return `${LEVELS[solo.level].label}: ${rec.w} jayam · ${rec.d} samam · ${rec.l} tholvi`;
+}
+/* status: checkmate/stalemate/... or "resign"; winner given for resign */
+function offlineOver(status, winner) {
+  over = true; sel = null;
+  if (mode === "solo") { solo.req++; solo.thinking = false; }
+  if (status === "checkmate") winner = eng.turn() === "w" ? "b" : "w";
+  const wName = winner === "w" ? "White" : "Black";
+  let card;
+  if (!winner) {
+    offlineResult = `Samanila — ${REASON[status]}`;
+    const rec = mode === "solo" ? record("d") : "";
+    card = { emoji: "🤝", title: "Samanila!", sub: REASON[status] + (rec ? ` · ${rec}` : ""), party: false };
+    sfx.win();
+  } else if (mode === "local") {
+    offlineResult = `${wName} jayichu`;
+    card = { emoji: "🏆", title: `${wName} jayichu!`, sub: status === "resign" ? `${winner === "w" ? "Black" : "White"} resign cheythu` : "Checkmate 🔥" };
+    sfx.win();
+  } else if (winner === solo.myColor) {
+    offlineResult = "Ningal jayichu! 🎉";
+    card = { emoji: "🏆", title: "Nee kidu aada monne!", sub: `Computer (${LEVELS[solo.level].label}) checkmate aayi 🔥 · ${record("w")}` };
+    sfx.win();
+  } else {
+    offlineResult = "Computer jayichu";
+    card = { emoji: "😅", title: "Computer jayichu",
+      sub: (status === "resign" ? "Resign cheythu. " : "Checkmate aayi. ") + `Undo amarthi thirichu nokkaam! · ${record("l")}`, party: false };
+    sfx.lose();
+  }
+  card.again = "Puthiya kali";
+  render();
+  setTimeout(() => celebrate(card), 700);
+}
+
+/* reopen a seat after a page reload (phone tab reloaded mid-game) */
+try {
+  const saved = JSON.parse(sessionStorage.getItem("ch-seat") || "null");
+  if (saved && saved.code && saved.token) { seat = saved; connect({ type: "rejoin", code: saved.code, token: saved.token }, true); }
+} catch (e) { sessionStorage.removeItem("ch-seat"); }
+</script>
+</body>
+</html>
